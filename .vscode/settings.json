@@ -7,5 +7,13 @@
         "Mutare",
         "pytest",
         "venv"
-    ]
+    ],
+    "remote.autoForwardPorts": true,
+    "remote.autoForwardPortsSource": "process",
+    "portsAttributes": {
+        "5000": {
+            "label": "AgriConnect ZW",
+            "onAutoForward": "openPreview"
+        }
+    }
 }

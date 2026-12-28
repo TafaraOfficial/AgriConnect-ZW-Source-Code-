@@ -77,6 +77,19 @@ Then open the browser at:
 http://127.0.0.1:5000
 ```
 
+### VS Code port forwarding
+
+Use the included manager to start the app and check port 5000:
+
+```powershell
+.\manage_port.ps1 -Action start -Port 5000
+.\manage_port.ps1 -Action status -Port 5000
+.\manage_port.ps1 -Action stop -Port 5000
+.\manage_port.ps1 -Action restart -Port 5000
+```
+
+The workspace settings automatically detect and forward port 5000 through VS Code. Open the **Ports** panel in VS Code to see or copy the forwarded address. The forwarded address can be shared in VS Code according to the port's visibility setting.
+
 ## Default admin account
 
 A default admin user is created when the database is initialized:

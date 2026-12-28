@@ -9,5 +9,7 @@
 			"path": "../../../Downloads/AgriConnectZW_FullProject"
 		}
 	],
-	"settings": {}
+	"settings": {
+		"powershell.cwd": "AgriConnect ZW (Source Code)"
+	}
 }

@@ -1,0 +1,40 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "AgriConnect: Start and forward port 5000",
+            "type": "process",
+            "command": "powershell.exe",
+            "args": [
+                "-NoProfile",
+                "-ExecutionPolicy",
+                "Bypass",
+                "-File",
+                "${workspaceFolder}/manage_port.ps1",
+                "-Action",
+                "start",
+                "-Port",
+                "5000"
+            ],
+            "isBackground": true,
+            "problemMatcher": []
+        },
+        {
+            "label": "AgriConnect: Check port 5000",
+            "type": "process",
+            "command": "powershell.exe",
+            "args": [
+                "-NoProfile",
+                "-ExecutionPolicy",
+                "Bypass",
+                "-File",
+                "${workspaceFolder}/manage_port.ps1",
+                "-Action",
+                "status",
+                "-Port",
+                "5000"
+            ],
+            "problemMatcher": []
+        }
+    ]
+}
