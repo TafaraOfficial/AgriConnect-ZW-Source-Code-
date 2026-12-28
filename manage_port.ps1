@@ -2,7 +2,9 @@ param(
     [ValidateSet("start", "stop", "status", "restart")]
     [string]$Action = "start",
     [ValidateRange(1, 65535)]
-    [int]$Port = 5000
+    [int]$Port = 5000,
+    [ValidateRange(1, 600)]
+    [int]$StartupTimeoutSeconds = 60
 )
 
 $ErrorActionPreference = "Stop"
@@ -15,6 +17,7 @@ $stdoutFile = Join-Path $root ".agriconnect-app.stdout.log"
 $stderrFile = Join-Path $root ".agriconnect-app.stderr.log"
 $pythonExe = Join-Path $root ".venv\Scripts\python.exe"
 $url = "http://127.0.0.1:$Port/"
+$healthUrl = "$url" + "health"
 
 function Get-AppProcess {
     if (-not (Test-Path $pidFile)) {
@@ -37,7 +40,7 @@ function Get-AppProcess {
 
 function Test-AppUrl {
     try {
-        $response = Invoke-WebRequest -Uri $url -UseBasicParsing -TimeoutSec 5
+        $response = Invoke-WebRequest -Uri $healthUrl -UseBasicParsing -TimeoutSec 3
         return [int]$response.StatusCode
     }
     catch {
@@ -84,8 +87,8 @@ function Start-App {
 
     Set-Content -Path $pidFile -Value $process.Id -Encoding ASCII
 
-    for ($attempt = 1; $attempt -le 30; $attempt++) {
-        Start-Sleep -Milliseconds 500
+    $startupDeadline = [DateTime]::UtcNow.AddSeconds($StartupTimeoutSeconds)
+    while ([DateTime]::UtcNow -lt $startupDeadline) {
         $statusCode = Test-AppUrl
         if ($null -ne $statusCode) {
             Write-Host "AgriConnect ZW is running at $url"
@@ -100,13 +103,15 @@ function Start-App {
             Get-Content $stdoutFile, $stderrFile -ErrorAction SilentlyContinue
             throw "Application startup failed."
         }
+
+        Start-Sleep -Milliseconds 500
     }
 
     Stop-Process -Id $process.Id -Force
     Remove-Item $pidFile -Force -ErrorAction SilentlyContinue
     Write-Host "Application did not become ready. Log:"
     Get-Content $stdoutFile, $stderrFile -ErrorAction SilentlyContinue
-    throw "Timed out waiting for HTTP $url"
+    throw "Timed out waiting for a healthy response from $healthUrl after $StartupTimeoutSeconds seconds."
 }
 
 switch ($Action) {

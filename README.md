@@ -89,6 +89,7 @@ Use the included manager to start the app and check port 5000:
 ```
 
 The workspace settings automatically detect and forward port 5000 through VS Code. Open the **Ports** panel in VS Code to see or copy the forwarded address. The forwarded address can be shared in VS Code according to the port's visibility setting.
+Startup waits for the app's `/health` endpoint for up to 60 seconds by default; adjust the wait with `-StartupTimeoutSeconds`, for example `.\manage_port.ps1 -Action start -StartupTimeoutSeconds 120`.
 
 ## Default admin account
 
